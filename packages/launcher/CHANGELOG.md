@@ -1,5 +1,11 @@
 # @magnitudedev/cli
 
+## 0.3.29
+
+### Patch Changes
+
+- [`6e51686`](https://github.com/magnitudedev/magnitude/commit/6e51686adb68a0a49558eb319a632ada9b15bf44) Thanks [@thrgreenwald](https://github.com/thrgreenwald)! - Fix multi-GPU streamed MoE placement, VRAM accounting, drafter weight sharing, host-tier RAM partitioning, single-device fallback, and slow load-planning probes ([#412](https://github.com/magnitudedev/magnitude/issues/412), [#453](https://github.com/magnitudedev/magnitude/issues/453)): derive exact streamed `ExpertBank` floor (`ExpertBankPlan::floor_allocation_bytes`) and paired banked overhead across the `window_slots` ladder via single-owner `BankForm::minimum_floor_and_overhead` across static assessment, `load-plan` preview, and `plan_mesh_execution` (eliminating slow unsliced `plan_banked` probes and matching load-time `settle_bank`), include per-tensor scale resident bytes (e.g., MXFP8 `.scale`) in `model_geometry_from_load`, let streamed EP place the shared expert on any rank via `PlacementPlan::streamed_shared_owner` instead of pinning it to drafter-heavy rank 0, charge rank 0 for its full unsharded `Target::Output` (`lm_head`) and unsharded drafter `head_state` across assessment and live planning, forbid `settle_bank` from choosing `parks_drafter` prefill pass sizes on sharded mesh ranks, share rank 0's populated target `ResidencyStore` with `ShardedDrafterRuntime` so multi-GPU drafters reuse resident `Target::Embedding` / `Target::Output` tensors without duplicating VRAM, partition live `begin_host_backing` pinned host-tier room across concurrent sharded ranks so multi-GPU host-tier warming never triggers Linux cgroup OOM kills, and include `min_streamed_bank_bytes` + `streamed_overhead_delta_bytes` in `single_device_placement_for` so streamed MoEs collapsing to `P = 1` on `devices set auto` (such as `Qwen4-35B-A3B` with `PerLayerEmbedding` on 2× 8 GB GPUs) never fail with `no feasible placement found`.
+
 ## 0.3.28
 
 ### Patch Changes
